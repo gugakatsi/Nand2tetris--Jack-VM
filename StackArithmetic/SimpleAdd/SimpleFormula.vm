@@ -1,0 +1,8 @@
+push 2 
+push x
+sub
+push y
+push 9
+add
+add
+pop d
