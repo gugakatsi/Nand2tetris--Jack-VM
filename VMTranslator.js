@@ -1,39 +1,54 @@
 const path = require('path');
 
-const Parser = require('./Parser')
-const CodeWriter = require('./CodeWriter')
+const Parser = require('./Parser');
+const CodeWriter = require('./CodeWriter');
 
 class VMTranslator {
-    inputFileName 
-    outputFileName
-    parser
-    codeWriter
+    inputFileName;
+    outputFileName;
+    parser;
+    codeWriter;
 
     constructor(inputFileName) {
         this.inputFileName = inputFileName;
-        this.outputFileName = this.getOutputFileName()
+        this.outputFileName = this.getOutputFileName();
 
         this.parser = new Parser(inputFileName);
-        this.codeWriter = new CodeWriter(this.outputFileName)
+        this.codeWriter = new CodeWriter(this.outputFileName);
     }
 
     translate() {
         while (this.parser.hasMoreLines()) {
-            // Process: parse and codewrite
-            
-            // Advance
-            this.parser.advance()
+            this.parser.advance(); // Move to next line
+
+            const commandType = this.parser.commandType();
+
+            if (commandType === null) continue; // Skip invalid lines
+
+            if (commandType === 'C_ARITHMETIC') {
+                this.codeWriter.writeArithmetic(this.parser.arg1());
+            } else if (commandType === 'C_PUSH' || commandType === 'C_POP') {
+                this.codeWriter.writePushPop(commandType, this.parser.arg1(), this.parser.arg2());
+            }
+
+            // TODO: Add handling for function calls, labels, and branching
         }
+
+        this.codeWriter.close(); // Finalize output
     }
 
     getOutputFileName() {
         const nameWithoutExtension = path.basename(this.inputFileName, '.vm');
-        const hackFile = `${nameWithoutExtension}.asm`;
-        return hackFile;
+        return `${nameWithoutExtension}.asm`;
     }
-
 }
 
 const fileName = process.argv[2];
+if (!fileName) {
+    console.error("Usage: node VMTranslator.js <inputfile.vm>");
+    process.exit(1);
+}
+
 const translator = new VMTranslator(fileName);
 translator.translate();
+console.log(`Translation complete: ${translator.outputFileName}`);
