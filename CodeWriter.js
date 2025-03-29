@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-const { INF_LOOP_HACK } = require('HackAsmRoutines');
+const { INF_LOOP_HACK, POP_FROM_STACK_HACK } = require('HackAsmRoutines');
 
 /*
 
@@ -53,40 +53,173 @@ WRITE_PUSH_POP(command, segment, index):
 class CodeWriter {
     static ARITHMETIC_OPS = {
         'add': {
-            fn: '',
+            fn: `
+                ${POP_FROM_STACK_HACK()}
+                D=M
+                ${POP_FROM_STACK_HACK()}
+                M=M+D    // Add top two values
+                @SP
+                M=M+1    // Increment stack pointer
+            `,
             argsN: 2,
         }, 
         'sub': {
-            fn: '',
+            fn: `
+                ${POP_FROM_STACK_HACK()}
+                D=M
+                ${POP_FROM_STACK_HACK()}
+                M=M-D    // Subtract top two values
+                @SP
+                M=M+1    // Increment stack pointer
+            `,
             argsN: 2,
         },
         'neg': {
-            fn: '',
+            fn: `
+                @SP
+                A=M-1
+                M=-M    // Negate top value
+            `,
             argsN: 1,
         },
         'eq': {
-            fn: '',
+            fn: `
+                ${POP_FROM_STACK_HACK()}
+                D=M
+                ${POP_FROM_STACK_HACK()}
+                D=M-D
+                @EQUAL_TRUE
+                D;JEQ
+                @SP
+                A=M
+                M=0      // False
+                @END_EQ
+                0;JMP
+                (EQUAL_TRUE)
+                @SP
+                A=M
+                M=-1     // True
+                (END_EQ)
+                @SP
+                M=M+1    // Increment stack pointer
+            `,
             argsN: 2,
         },
         'gt': {
-            fn: '',
+            fn: `
+                ${POP_FROM_STACK_HACK()}
+                D=M
+                ${POP_FROM_STACK_HACK()}
+                D=M-D
+                @GREATER_TRUE
+                D;JGT
+                @SP
+                A=M
+                M=0
+                @END_GT
+                0;JMP
+                (GREATER_TRUE)
+                @SP
+                A=M
+                M=-1
+                (END_GT)
+                @SP
+                M=M+1    // Increment stack pointer
+            `,
             argsN: 2,
         }, 
         'lt': {
-            fn: '',
+            fn: `
+                ${POP_FROM_STACK_HACK()}
+                D=M
+                ${POP_FROM_STACK_HACK()}
+                D=M-D
+                @LESS_TRUE
+                D;JLT
+                @SP
+                A=M
+                M=0
+                @END_LT
+                0;JMP
+                (LESS_TRUE)
+                @SP
+                A=M
+                M=-1
+                (END_LT)
+                @SP
+                M=M+1    // Increment stack pointer
+            `,
             argsN: 2,
         },
         'and': {
-            fn: '',
+            fn: `
+                ${POP_FROM_STACK_HACK()}
+                D=M
+                ${POP_FROM_STACK_HACK()}
+                M=M&D    // Perform bitwise AND
+                @SP
+                M=M+1    // Increment stack pointer
+            `,
             argsN: 2,
         }, 
         'or': {
-            fn: '',
+            fn: `
+                ${POP_FROM_STACK_HACK()}
+                D=M
+                ${POP_FROM_STACK_HACK()}
+                M=M|D    // Perform bitwise OR
+                @SP
+                M=M+1    // Increment stack pointer
+            `,
             argsN: 2,
         }, 
         'not': {
-            fn: '',
+            fn: `
+                @SP
+                A=M-1
+                M=!M     // Perform bitwise NOT
+            `,
             argsN: 1,
+        },
+    };
+
+    static PUSH_AND_POP_OPS = {
+        'push': {
+            fn: (segment, index ) => `
+                // push ${segment} ${index}
+                @${index}
+                D=A
+                ${PUSH_TO_POINTER(segment, index)}
+                @SP
+                M=M+1
+            `,
+            constantFn: (value) => `
+                // push constant ${value}
+                @${value}
+                D=A
+                ${PUSH_TO_STACK_HACK()}
+            `,
+        },
+        'pop': {
+            fn: (segment, index) => `
+                // pop ${segment} ${index}
+                ${POP_FROM_STACK_HACK()}
+                @${segment}
+                D=M
+                @${index}
+                D=D+A
+                @R13
+                M=D  // Store address
+                @SP
+                A=M
+                D=M
+                @R13
+                A=M
+                M=D
+            `,
+            constantFn: () => `
+                // pop constant (INVALID)
+            `,
         },
     };
 
@@ -117,12 +250,20 @@ class CodeWriter {
         'not'
     */
     writeArithmetic(command) {
-
+        const asmCode = CodeWriter.ARITHMETIC_OPS[command].fn;
+        this.writeToOutFile(asmCode)
     }
 
     // 
-    writePushPop(comand, segment, index) {
+    writePushPop(command, segment, index) {
+        let asmCode;
+        if (segment === 'constant' && command === 'push') {
+            asmCode = CodeWriter.PUSH_AND_POP_OPS.push.constantFn(index);
+        } else {
+            asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(segment, index);
+        }
 
+        this.writeToOutFile(asmCode);   
     }
 
     close() {
