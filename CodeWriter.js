@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-const { INF_LOOP_HACK, POP_FROM_STACK_HACK } = require('HackAsmRoutines');
+const { INF_LOOP_HACK, POP_FROM_STACK_HACK } = require('./HackAsmRoutines');
 
 /*
 

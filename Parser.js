@@ -1,5 +1,5 @@
 const fs = require('fs');
-const COMMAND_TYPES = require('VM_TYPES');
+const COMMAND_TYPES = require('./VM_TYPES');
 
 class Parser {
     constructor(fileName) {

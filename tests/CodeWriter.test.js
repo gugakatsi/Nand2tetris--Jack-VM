@@ -1,4 +1,4 @@
-const CodeWriter = require('./CodeWriter');
+const CodeWriter = require('../CodeWriter');
 const fs = require('fs');
 const path = require('path');
 
@@ -36,7 +36,7 @@ describe('CodeWriter Module', () => {
         expect(output).toContain('D=D|M'); // or
         expect(output).toContain('M=!M'); // not
     });
-    
+
     test('should correctly translate push commands', () => {
         codeWriter.writePushPop('C_PUSH', 'constant', 7);
         codeWriter.writePushPop('C_PUSH', 'local', 2);
