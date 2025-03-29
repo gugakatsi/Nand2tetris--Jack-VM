@@ -57,20 +57,20 @@ class CodeWriter {
                 ${POP_FROM_STACK_HACK()}
                 D=M
                 ${POP_FROM_STACK_HACK()}
-                M=M+D    // Add top two values
+                M=M+D
                 @SP
-                M=M+1    // Increment stack pointer
+                M=M+1
             `,
             argsN: 2,
-        }, 
+        },
         'sub': {
             fn: `
                 ${POP_FROM_STACK_HACK()}
                 D=M
                 ${POP_FROM_STACK_HACK()}
-                M=M-D    // Subtract top two values
+                M=M-D
                 @SP
-                M=M+1    // Increment stack pointer
+                M=M+1
             `,
             argsN: 2,
         },
@@ -78,76 +78,76 @@ class CodeWriter {
             fn: `
                 @SP
                 A=M-1
-                M=-M    // Negate top value
+                M=-M
             `,
             argsN: 1,
         },
         'eq': {
-            fn: `
+            fn: (label) => `
                 ${POP_FROM_STACK_HACK()}
                 D=M
                 ${POP_FROM_STACK_HACK()}
                 D=M-D
-                @EQUAL_TRUE
+                @${label}_TRUE
                 D;JEQ
                 @SP
                 A=M
-                M=0      // False
-                @END_EQ
+                M=0
+                @${label}_END
                 0;JMP
-                (EQUAL_TRUE)
+                (${label}_TRUE)
                 @SP
                 A=M
-                M=-1     // True
-                (END_EQ)
+                M=-1
+                (${label}_END)
                 @SP
-                M=M+1    // Increment stack pointer
+                M=M+1
             `,
             argsN: 2,
         },
         'gt': {
-            fn: `
+            fn: (label) => `
                 ${POP_FROM_STACK_HACK()}
                 D=M
                 ${POP_FROM_STACK_HACK()}
                 D=M-D
-                @GREATER_TRUE
+                @${label}_TRUE
                 D;JGT
                 @SP
                 A=M
                 M=0
-                @END_GT
+                @${label}_END
                 0;JMP
-                (GREATER_TRUE)
+                (${label}_TRUE)
                 @SP
                 A=M
                 M=-1
-                (END_GT)
+                (${label}_END)
                 @SP
-                M=M+1    // Increment stack pointer
+                M=M+1
             `,
             argsN: 2,
-        }, 
+        },
         'lt': {
-            fn: `
+            fn: (label) => `
                 ${POP_FROM_STACK_HACK()}
                 D=M
                 ${POP_FROM_STACK_HACK()}
                 D=M-D
-                @LESS_TRUE
+                @${label}_TRUE
                 D;JLT
                 @SP
                 A=M
                 M=0
-                @END_LT
+                @${label}_END
                 0;JMP
-                (LESS_TRUE)
+                (${label}_TRUE)
                 @SP
                 A=M
                 M=-1
-                (END_LT)
+                (${label}_END)
                 @SP
-                M=M+1    // Increment stack pointer
+                M=M+1
             `,
             argsN: 2,
         },
@@ -156,28 +156,28 @@ class CodeWriter {
                 ${POP_FROM_STACK_HACK()}
                 D=M
                 ${POP_FROM_STACK_HACK()}
-                M=M&D    // Perform bitwise AND
+                M=M&D
                 @SP
-                M=M+1    // Increment stack pointer
+                M=M+1
             `,
             argsN: 2,
-        }, 
+        },
         'or': {
             fn: `
                 ${POP_FROM_STACK_HACK()}
                 D=M
                 ${POP_FROM_STACK_HACK()}
-                M=M|D    // Perform bitwise OR
+                M=M|D
                 @SP
-                M=M+1    // Increment stack pointer
+                M=M+1
             `,
             argsN: 2,
-        }, 
+        },
         'not': {
             fn: `
                 @SP
                 A=M-1
-                M=!M     // Perform bitwise NOT
+                M=!M
             `,
             argsN: 1,
         },
@@ -185,13 +185,14 @@ class CodeWriter {
 
     static PUSH_AND_POP_OPS = {
         'push': {
-            fn: (segment, index ) => `
+            fn: (segment, index) => `
                 // push ${segment} ${index}
                 @${index}
                 D=A
-                ${PUSH_TO_POINTER(segment, index)}
-                @SP
-                M=M+1
+                @${segment}
+                A=M+D
+                D=M
+                ${PUSH_TO_STACK_HACK()}
             `,
             constantFn: (value) => `
                 // push constant ${value}
@@ -203,16 +204,13 @@ class CodeWriter {
         'pop': {
             fn: (segment, index) => `
                 // pop ${segment} ${index}
-                ${POP_FROM_STACK_HACK()}
-                @${segment}
-                D=M
                 @${index}
-                D=D+A
+                D=A
+                @${segment}
+                D=M+D
                 @R13
-                M=D  // Store address
-                @SP
-                A=M
-                D=M
+                M=D
+                ${POP_FROM_STACK_HACK()}
                 @R13
                 A=M
                 M=D
@@ -223,10 +221,9 @@ class CodeWriter {
         },
     };
 
-    currentFileOutputStream;
-
     constructor(outputFileName) {
         this.open(outputFileName);
+        this.labelCounter = 0;
     }
 
     open(fileName) {
@@ -237,24 +234,15 @@ class CodeWriter {
         this.currentFileOutputStream.write(content);
     }
 
-    // ASM for 
-    /*
-        'add', 
-        'sub', 
-        'neg', 
-        'eq', 
-        'gt', 
-        'lt', 
-        'and', 
-        'or', 
-        'not'
-    */
     writeArithmetic(command) {
-        const asmCode = CodeWriter.ARITHMETIC_OPS[command].fn;
-        this.writeToOutFile(asmCode)
+        if (['eq', 'gt', 'lt'].includes(command)) {
+            const uniqueLabel = `${command.toUpperCase()}_${this.labelCounter++}`;
+            this.writeToOutFile(CodeWriter.ARITHMETIC_OPS[command].fn(uniqueLabel));
+        } else {
+            this.writeToOutFile(CodeWriter.ARITHMETIC_OPS[command].fn);
+        }
     }
 
-    // 
     writePushPop(command, segment, index) {
         let asmCode;
         if (segment === 'constant' && command === 'push') {
@@ -263,15 +251,14 @@ class CodeWriter {
             asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(segment, index);
         }
 
-        this.writeToOutFile(asmCode);   
+        this.writeToOutFile(asmCode);
     }
 
     close() {
-        this.currentFileOutputStream.end(
-            INF_LOOP_HACK()
-        );
+        if (this.currentFileOutputStream) {
+            this.currentFileOutputStream.end(INF_LOOP_HACK());
+        }
     }
-
 }
 
-module.exports = CodeWriter
+module.exports = CodeWriter;
