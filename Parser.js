@@ -1,33 +1,13 @@
 const fs = require('fs');
-
 const COMMAND_TYPES = require('VM_TYPES');
 
 class Parser {
-
-    fileContent = null;
-    fileContentAsLines = null;
-    currentLine = 0;
-    currentCodeLine = 0;
-
-    currentRawCommand =  null;
-    currentCommand = null;
-    currentCommandComponents = null;
-    currentCommandType = null;
-    currentArg1 = null;
-    currentArg2 = null;
-
     constructor(fileName) {
-        this.readFile();
-    }
-    
-    readFile() {
-        try {
-            const data = fs.readFileSync(file, 'utf8');
-            this.fileContent = data;
-            this.fileContentAsLines = this.fileContent.split('\n');
-        } catch (err) {
-            console.error(err);
-        }
+        this.fileContent = fs.readFileSync(fileName, 'utf8');
+        this.fileContentAsLines = this.fileContent.split('\n').map(line => line.trim()); // Trim each line
+        this.currentLine = 0;
+        this.currentCommand = null;
+        this.currentCommandType = null;
     }
 
     hasMoreLines() {
@@ -35,94 +15,68 @@ class Parser {
     }
 
     advance() {
-        if (!this.hasMoreLines()) return null;
+        while (this.hasMoreLines()) {
+            let line = this.fileContentAsLines[this.currentLine].trim();
+            
+            // Skip empty lines and comments
+            if (line === '' || line.startsWith('//')) {
+                this.currentLine++;
+                continue;
+            }
 
-        // Skip empty lines or comments
-        while (currentLine === '' || currentLine.startsWith('//')) {
+            // Remove inline comments
+            const commentIndex = line.indexOf('//');
+            if (commentIndex !== -1) {
+                line = line.substring(0, commentIndex).trim();
+            }
+
+            // Process command
+            this.currentCommand = line;
+            this.currentCommandComponents = this.currentCommand.split(/\s+/); // Handle multiple spaces correctly
+            this.currentCommandType = this.commandType();
             this.currentLine++;
-            if (!this.hasMoreLines()) return null;
-            currentLine = this.fileContentAsLines[this.currentLine].trim();
+            return;
         }
-
-        // Remove inline comments if any
-        const commentIndex = currentLine.indexOf('//');
-        if (commentIndex !== -1) {
-            currentLine = currentLine.substring(0, commentIndex).trim();  // Remove comment part
-        }
-
-        // set current command
-        this.currentRawCommand = currentLine;
-        this.currentCommandComponentsRaw = this.currentRawCommand.split(' '); // FIXME
-        this.currentLine++;
     }
 
     commandType() {
-        if (this.currentRawCommand === null) {
-            console.error('No raw command set to determine type');
-            return null;
+        if (!this.currentCommand) return null;
+
+        const command = this.currentCommandComponents[0];
+
+        if (['add', 'sub', 'neg', 'eq', 'gt', 'lt', 'and', 'or', 'not'].includes(command)) {
+            return COMMAND_TYPES.C_ARITHMETIC;
         }
+        if (command === 'push') return COMMAND_TYPES.C_PUSH;
+        if (command === 'pop') return COMMAND_TYPES.C_POP;
+        if (command === 'label') return COMMAND_TYPES.C_LABEL;
+        if (command === 'goto') return COMMAND_TYPES.C_GOTO;
+        if (command === 'if-goto') return COMMAND_TYPES.C_IF;
+        if (command === 'function') return COMMAND_TYPES.C_FUNCTION;
+        if (command === 'call') return COMMAND_TYPES.C_CALL;
+        if (command === 'return') return COMMAND_TYPES.C_RETURN;
 
-        const isArithmetic = [
-            'add', 
-            'sub', 
-            'neg', 
-            'eq', 
-            'gt', 
-            'lt', 
-            'and', 
-            'or', 
-            'not'
-        ].indexOf(this.currentRawCommand) !== -1;
-
-        if (this.currentRawCommand.startsWith('push')) {
-            this.currentCommandType = COMMAND_TYPES.C_PUSH;
-        } else if (this.currentRawCommand.startsWith('pop')) {
-            this.currentCommandType = COMMAND_TYPES.C_POP; 
-        } else if (isArithmetic) {
-            this.currentCommandType = COMMAND_TYPES.C_ARITHMETIC;
-        }
-
-        // FIXME add support for C_LABEL, C_GOTO etc...
-
-        return this.currentCommandType;
+        console.error(`Unknown command type: ${command}`);
+        return null;
     }
 
-    arg1() { // string
+    arg1() {
         if (this.currentCommandType === COMMAND_TYPES.C_RETURN) {
-            console.error('Illegal call to arg1 on C_RETURN type');
+            console.error('Illegal call to arg1() on C_RETURN type');
             return null;
         }
-
-        if (this.currentCommandType === COMMAND_TYPES.C_ARITHMETIC) {
-            return this.currentCommandComponentsRaw[0];
-        }
-
-        if (
-            this.currentCommandType === COMMAND_TYPES.C_POP || 
-            this.currentCommandType === COMMAND_TYPES.C_PUSH
-        ) {
-            return this.currentCommandComponentsRaw[1];
-        }
-
-        // FIXME add support for GOTO etc...
+        return this.currentCommandType === COMMAND_TYPES.C_ARITHMETIC
+            ? this.currentCommandComponents[0]
+            : this.currentCommandComponents[1];
     }
 
-    arg2() { // int
-        const isIllegalCall = [
-            COMMAND_TYPES.C_PUSH,
-            COMMAND_TYPES.C_POP,
-            COMMAND_TYPES.C_FUNCTION,
-            COMMAND_TYPES.C_CALL
-        ].indexOf(this.commandType) === -1;
-
-        if (isIllegalCall) {
-            console.log('Error illegal arg2() call for ', this.commandType);
-            return;
+    arg2() {
+        if (![COMMAND_TYPES.C_PUSH, COMMAND_TYPES.C_POP, COMMAND_TYPES.C_FUNCTION, COMMAND_TYPES.C_CALL].includes(this.currentCommandType)) {
+            console.error(`Illegal call to arg2() on ${this.currentCommandType}`);
+            return null;
         }
-
-        return this.currentCommandComponentsRaw[2];
+        return parseInt(this.currentCommandComponents[2], 10);
     }
-
 }
 
-module.exports = Parser
+module.exports = Parser;
