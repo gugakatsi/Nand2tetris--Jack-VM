@@ -4,16 +4,16 @@ const COMMAND_TYPES = require('./VM_TYPES');
 class Parser {
     constructor(fileName) {
         this.fileContent = fs.readFileSync(fileName, 'utf8');
-        this.fileContentAsLines = this.fileContent.split('\n').map(line => line.trim()); // Trim each line
+        this.fileContentAsLines = this.fileContent.split('\n').map(line => line.trim()).filter(line => line !== '');
         this.currentLine = 0;
         this.currentCommand = null;
         this.currentCommandType = null;
     }
 
     hasMoreLines() {
-        return this.currentLine < this.fileContentAsLines.length;
+        return this.currentLine < this.fileContentAsLines.length && this.fileContentAsLines[this.currentLine].trim() !== '';
     }
-
+    
     advance() {
         while (this.hasMoreLines()) {
             let line = this.fileContentAsLines[this.currentLine].trim();

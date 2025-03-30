@@ -70,7 +70,7 @@ describe('Parser Tests', () => {
 
         while (parser.hasMoreLines()) {
             parser.advance();
-            if (parser.currentRawCommand) {
+            if (parser.currentCommand) {
                 commandCount++;
             }
         }
