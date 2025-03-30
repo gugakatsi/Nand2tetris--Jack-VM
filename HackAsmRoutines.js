@@ -1,149 +1,280 @@
-// push constant 7
-// push 2
-// push x
-// and @SP++
+// push to stack
 const PUSH_TO_STACK_HACK = (value) => {
-    return `
-        // push to the global stack
-
-        @${value}
-        D=A
-        @SP
-        A=M
-        M=D
-        @SP
-        M=M+1 
-
-        // end of the global stack push
-    `;
+    return (
+        "// push to the global stack\n" +
+        `@${value}\n` +
+        "D=A\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n"
+    );
 };
 
-// pop last value from stack and @SP--
+// pop from stack
 const POP_FROM_STACK_HACK = () => {
-    return `
-        // pop from the global stack
-
-        @SP     
-        M=M-1   
-        A=M     
-        D=M    
-
-        // end of pop from the global stack
-    `;
+    return (
+        "// pop from the global stack\n" +
+        "@SP\n" +
+        "M=M-1\n" +
+        "A=M\n"
+    );
 };
 
-// Pop two values and perform an arithmetic operation
-const POP_FROM_STACK_AND_DO_ARITH_HACK = (operation) => {
-    return `
-        // pop first operand from stack
-        @SP     
-        M=M-1   
-        A=M     
-        D=M    
-        
-        // pop second operand from stack
-        @SP
-        M=M-1
-        A=M
-        ${operation}  
-        
-        // push result back onto the stack
-        @SP
-        A=M
-        M=D
-        @SP
-        M=M+1
-
-        // end of pop from stack and do arithmetic
-    `;
-};
-
-// push constant 7 
-// push this 6
-// push local 0
-// push argument 3
-
-// - retrieve value from @memory_segment => removes it?
-// - saves it in R13
-// - push to global stack
+// push to pointer
 const PUSH_TO_POINTER = (segment, index) => {
-    return `
-        // Push ${segment} ${index} to stack
-        @${index}
-        D=A
-        @${segment}
-        A=D+M   // Get the actual memory address
-        D=M     // Retrieve value from segment[index]
-        
-        // Push value to stack
-        @SP
-        A=M
-        M=D
-        @SP
-        M=M+1
-        
-        // End push ${segment} ${index}
-    `;
+    return (
+        "// push to pointer\n" +
+        `@${index}\n` +
+        "D=A\n" +
+        `@${segment}\n` +
+        "A=M\n" +
+        "AD=D+A\n" +
+        "D=M\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n"
+    );
 };
 
+const POP_FROM_POINTER_POINTER = (segment, index) => {
+    const seg = index === 0 ? "THIS" : "THAT";
+    return (
+        `// pop pointer ${index}` +
+        "@SP" +
+        "M=M-1" +
+        "A=M" +
+        "D=M" +
+        `@${seg}` +  
+        "M=D"
+    );
+};
+
+const PUSH_TO_POINTER_POINTER = (segemnt, index) => {
+    const seg = index === 0 ? "THIS" : "THAT";
+    return (
+        `// push pointer ${index}` +
+        `@${seg}` +  
+        "D=M" +  
+        "@SP" +  
+        "A=M" +  
+        "M=D" +  
+        "@SP" +  
+        "M=M+1"
+    );
+};
+
+// push constant
 const PUSH_CONSTANT = (value) => {
-    return `
-        // Push constant ${value} to stack
-        @${value}
-        D=A
-        
-        @SP
-        A=M
-        M=D
-        @SP
-        M=M+1
-        
-        // End push constant ${value}
-    `;
+    return (
+        "// push constant\n" +
+        `@${value}\n` +
+        "D=A\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n"
+    );
 };
 
-// - Takes top value from global stack => @SP--
-// - pushes to @memory_segment[index]
+// pop to pointer
 const POP_TO_POINTER = (segment, index) => {
-    return `
-        // Pop top value from stack into ${segment} ${index}
-
-        @${index}
-        D=A
-        @${segment}
-        D=D+M  // Compute address of segment[index]
-        @R13
-        M=D    // Store computed address in R13
-        
-        // Pop value from stack
-        @SP
-        M=M-1
-        A=M
-        D=M    // Store popped value in D
-        
-        // Store value in segment[index]
-        @R13
-        A=M
-        M=D
-
-        // End pop ${segment} ${index}
-    `;
+    return (
+        "// pop from pointer\n" +
+        "@SP\n" +
+        "M=M-1\n" +
+        `@${index}\n` +
+        "D=A\n" +
+        `@${segment}\n` +
+        "AD=D+A\n" +
+        "@R13\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "D=M\n" +
+        "@R13\n" +
+        "A=M\n" +
+        "M=D\n"
+    );
 };
 
+// arithmetic operations
+const ADD_OP = () => {
+    return (
+        "// ADD OP\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M\n" +
+        POP_FROM_STACK_HACK() +
+        "A=M\n" +
+        "D=D+A\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n"
+    );
+};
+
+const SUB_OP = () => {
+    return (
+        "// SUB OP\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M\n" +
+        POP_FROM_STACK_HACK() +
+        "A=M\n" +
+        "D=D-A\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n"
+    );
+};
+
+const NEG_OP = () => {
+    return (
+        "// NEG OP\n" +
+        "@SP\n" +
+        "A=M-1\n" +
+        "M=-M\n"
+    );
+};
+
+const EQ_OP = (uniqueLabel) => {
+    return (
+        "// EQ OP\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M-D\n" +
+        `@${uniqueLabel}_TRUE\n` +
+        "D;JEQ\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=0\n" +
+        `@${uniqueLabel}_END\n` +
+        "0;JMP\n" +
+        `(${uniqueLabel}_TRUE)\n` +
+        "@SP\n" +
+        "A=M\n" +
+        "M=-1\n" +
+        `(${uniqueLabel}_END)\n` +
+        "@SP\n" +
+        "M=M+1\n"
+    );
+};
+
+const GT_OP = (uniqueLabel) => {
+    return (
+        "// GT OP\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M-D\n" +
+        `@${uniqueLabel}_TRUE\n` +
+        "D;JGT\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=0\n" +
+        `@${uniqueLabel}_END\n` +
+        "0;JMP\n" +
+        `(${uniqueLabel}_TRUE)\n` +
+        "@SP\n" +
+        "A=M\n" +
+        "M=-1\n" +
+        `(${uniqueLabel}_END)\n` +
+        "@SP\n" +
+        "M=M+1\n"
+    );
+};
+
+const LT_OP = (uniqueLabel) => {
+    return (
+        "// LT OP\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M-D\n" +
+        `@${uniqueLabel}_TRUE\n` +
+        "D;JLT\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=0\n" +
+        `@${uniqueLabel}_END\n` +
+        "0;JMP\n" +
+        `(${uniqueLabel}_TRUE)\n` +
+        "@SP\n" +
+        "A=M\n" +
+        "M=-1\n" +
+        `(${uniqueLabel}_END)\n` +
+        "@SP\n" +
+        "M=M+1\n"
+    );
+};
+
+const AND_OP = () => {
+    return (
+        "// AND OP\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M\n" +
+        POP_FROM_STACK_HACK() +
+        "M=D&M\n" +
+        "@SP\n" +
+        "M=M+1\n"
+    );
+};
+
+const OR_OP = () => {
+    return (
+        "// OR OP\n" +
+        POP_FROM_STACK_HACK() +
+        "D=M\n" +
+        POP_FROM_STACK_HACK() +
+        "M=D|M\n" +
+        "@SP\n" +
+        "M=M+1\n"
+    );
+};
+
+const NOT_OP = () => {
+    return (
+        "// NOT OP\n" +
+        "@SP\n" +
+        "A=M-1\n" +
+        "M=!M\n"
+    );
+};
+
+// Infinite loop
 const INF_LOOP_HACK = () => {
-    return `
-    // infinite loop end
-    (INFINITE_LOOP)
-    @INFINITE_LOOP
-    0;JMP`;
+    return (
+        "// infinite loop\n" +
+        "(INFINITE_LOOP)\n" +
+        "@INFINITE_LOOP\n" +
+        "0;JMP\n"
+    );
 };
 
 module.exports = {
+    POP_FROM_POINTER_POINTER,
+    PUSH_TO_POINTER_POINTER,
     PUSH_TO_STACK_HACK,
     POP_FROM_STACK_HACK,
-    POP_FROM_STACK_AND_DO_ARITH_HACK,
     PUSH_TO_POINTER,
     PUSH_CONSTANT,
     POP_TO_POINTER,
+    ADD_OP,
+    SUB_OP,
+    NEG_OP,
+    EQ_OP,
+    GT_OP,
+    LT_OP,
+    AND_OP,
+    OR_OP,
+    NOT_OP,
     INF_LOOP_HACK
-}
+};

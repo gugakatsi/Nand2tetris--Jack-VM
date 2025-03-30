@@ -1,6 +1,25 @@
 const fs = require('fs');
 
-const { INF_LOOP_HACK, POP_FROM_STACK_HACK } = require('./HackAsmRoutines');
+const { 
+    PUSH_TO_STACK_HACK,
+    POP_FROM_STACK_HACK,
+    PUSH_TO_POINTER,
+    PUSH_CONSTANT,
+    POP_TO_POINTER,
+    ADD_OP,
+    SUB_OP,
+    NEG_OP,
+    EQ_OP,
+    GT_OP,
+    LT_OP,
+    AND_OP,
+    OR_OP,
+    NOT_OP,
+    PUSH_TO_POINTER_POINTER,
+    POP_FROM_POINTER_POINTER,
+    INF_LOOP_HACK
+ } = require('./HackAsmRoutines');
+const { C_PUSH, C_POP } = require('./VM_TYPES');
 
 /*
 
@@ -51,173 +70,84 @@ WRITE_PUSH_POP(command, segment, index):
 */
 
 class CodeWriter {
+    static SEGMENT_MAP = {
+        local: "LCL",
+        argument: "ARG",
+        this: "THIS",
+        that: "THAT",
+    };
+    
+    static TEMP_BASE = 5; 
+    static POINTER_BASE = 3; 
+    static STATIC_BASE = 16; 
+
     static ARITHMETIC_OPS = {
         'add': {
-            fn: `
-                ${POP_FROM_STACK_HACK()}
-                D=M
-                ${POP_FROM_STACK_HACK()}
-                M=M+D
-                @SP
-                M=M+1
-            `,
+            fn: ADD_OP,
             argsN: 2,
         },
         'sub': {
-            fn: `
-                ${POP_FROM_STACK_HACK()}
-                D=M
-                ${POP_FROM_STACK_HACK()}
-                M=M-D
-                @SP
-                M=M+1
-            `,
+            fn: SUB_OP,
             argsN: 2,
         },
         'neg': {
-            fn: `
-                @SP
-                A=M-1
-                M=-M
-            `,
+            fn: NEG_OP,
             argsN: 1,
         },
         'eq': {
-            fn: (label) => `
-                ${POP_FROM_STACK_HACK()}
-                D=M
-                ${POP_FROM_STACK_HACK()}
-                D=M-D
-                @${label}_TRUE
-                D;JEQ
-                @SP
-                A=M
-                M=0
-                @${label}_END
-                0;JMP
-                (${label}_TRUE)
-                @SP
-                A=M
-                M=-1
-                (${label}_END)
-                @SP
-                M=M+1
-            `,
+            fn: EQ_OP,
             argsN: 2,
         },
         'gt': {
-            fn: (label) => `
-                ${POP_FROM_STACK_HACK()}
-                D=M
-                ${POP_FROM_STACK_HACK()}
-                D=M-D
-                @${label}_TRUE
-                D;JGT
-                @SP
-                A=M
-                M=0
-                @${label}_END
-                0;JMP
-                (${label}_TRUE)
-                @SP
-                A=M
-                M=-1
-                (${label}_END)
-                @SP
-                M=M+1
-            `,
+            fn: GT_OP,
             argsN: 2,
         },
         'lt': {
-            fn: (label) => `
-                ${POP_FROM_STACK_HACK()}
-                D=M
-                ${POP_FROM_STACK_HACK()}
-                D=M-D
-                @${label}_TRUE
-                D;JLT
-                @SP
-                A=M
-                M=0
-                @${label}_END
-                0;JMP
-                (${label}_TRUE)
-                @SP
-                A=M
-                M=-1
-                (${label}_END)
-                @SP
-                M=M+1
-            `,
+            fn: LT_OP,
             argsN: 2,
         },
         'and': {
-            fn: `
-                ${POP_FROM_STACK_HACK()}
-                D=M
-                ${POP_FROM_STACK_HACK()}
-                M=M&D
-                @SP
-                M=M+1
-            `,
+            fn: AND_OP,
             argsN: 2,
         },
         'or': {
-            fn: `
-                ${POP_FROM_STACK_HACK()}
-                D=M
-                ${POP_FROM_STACK_HACK()}
-                M=M|D
-                @SP
-                M=M+1
-            `,
+            fn: OR_OP,
             argsN: 2,
         },
         'not': {
-            fn: `
-                @SP
-                A=M-1
-                M=!M
-            `,
+            fn: NOT_OP,
             argsN: 1,
         },
     };
 
     static PUSH_AND_POP_OPS = {
-        'push': {
-            fn: (segment, index) => `
-                // push ${segment} ${index}
-                @${index}
-                D=A
-                @${segment}
-                A=M+D
-                D=M
-                ${PUSH_TO_STACK_HACK()}
-            `,
-            constantFn: (value) => `
-                // push constant ${value}
-                @${value}
-                D=A
-                ${PUSH_TO_STACK_HACK()}
-            `,
+        [C_PUSH]: {
+            fn: (segment, index) => {
+                if (!segment) {
+                    return PUSH_TO_STACK_HACK(index);
+                } else if (segment === 'pointer') {
+                    return PUSH_TO_POINTER_POINTER(segment, index);
+                } else if (segment === 'constant') {
+                    return PUSH_TO_STACK_HACK(index);
+                } else {
+                    // local, args, this, that, temp
+                    return PUSH_TO_POINTER(CodeWriter.SEGMENT_MAP[segment], index);
+                }
+                // TODO maybe R13-R15?
+            },
         },
-        'pop': {
-            fn: (segment, index) => `
-                // pop ${segment} ${index}
-                @${index}
-                D=A
-                @${segment}
-                D=M+D
-                @R13
-                M=D
-                ${POP_FROM_STACK_HACK()}
-                @R13
-                A=M
-                M=D
-            `,
-            constantFn: () => `
-                // pop constant (INVALID)
-            `,
+        [C_POP]: {
+            fn: (segment, index) => {
+                if (!segment) {
+                    return POP_FROM_STACK_HACK();
+                } else if (segment === 'pointer') {
+                    return POP_FROM_POINTER_POINTER(segment, index);
+                }  else if (segment === 'constant') {
+                    return POP_FROM_STACK_HACK();
+                } else {
+                    return POP_TO_POINTER(CodeWriter.SEGMENT_MAP[segment], index);
+                }
+            },
         },
     };
 
@@ -225,7 +155,7 @@ class CodeWriter {
         this.open(outputFileName);
         this.labelCounter = 0;
     }
-
+    
     open(fileName) {
         this.currentFileOutputStream = fs.createWriteStream(fileName);
     }
@@ -239,14 +169,15 @@ class CodeWriter {
             const uniqueLabel = `${command.toUpperCase()}_${this.labelCounter++}`;
             this.writeToOutFile(CodeWriter.ARITHMETIC_OPS[command].fn(uniqueLabel));
         } else {
-            this.writeToOutFile(CodeWriter.ARITHMETIC_OPS[command].fn);
+            this.writeToOutFile(CodeWriter.ARITHMETIC_OPS[command].fn());
         }
     }
 
     writePushPop(command, segment, index) {
+        console.log('command', command);
         let asmCode;
-        if (segment === 'constant' && command === 'push') {
-            asmCode = CodeWriter.PUSH_AND_POP_OPS.push.constantFn(index);
+        if (!index) {
+            asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(null, index);
         } else {
             asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(segment, index);
         }
