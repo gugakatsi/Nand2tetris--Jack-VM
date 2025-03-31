@@ -75,6 +75,7 @@ class CodeWriter {
         argument: "ARG",
         this: "THIS",
         that: "THAT",
+        temp: 'TEMP',
     };
     
     static TEMP_BASE = 5; 
@@ -123,6 +124,8 @@ class CodeWriter {
     static PUSH_AND_POP_OPS = {
         [C_PUSH]: {
             fn: (segment, index) => {
+                // console.log('FOR SEG', segment, '=>', CodeWriter.SEGMENT_MAP[segment]);
+
                 if (!segment) {
                     return PUSH_TO_STACK_HACK(index);
                 } else if (segment === 'pointer') {
@@ -138,6 +141,7 @@ class CodeWriter {
         },
         [C_POP]: {
             fn: (segment, index) => {
+                // console.log('FOR SEG', segment, '=>', CodeWriter.SEGMENT_MAP[segment]);
                 if (!segment) {
                     return POP_FROM_STACK_HACK();
                 } else if (segment === 'pointer') {
@@ -174,13 +178,14 @@ class CodeWriter {
     }
 
     writePushPop(command, segment, index) {
-        console.log('command', command);
         let asmCode;
-        if (!index) {
+        if (!index && index !== 0) {
             asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(null, index);
         } else {
             asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(segment, index);
         }
+
+        console.log('CMD', command, 'Seg', segment, 'COde', asmCode);
 
         this.writeToOutFile(asmCode);
     }

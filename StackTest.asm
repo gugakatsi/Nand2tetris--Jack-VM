@@ -18,11 +18,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @EQ_0_TRUE
@@ -59,11 +61,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @EQ_1_TRUE
@@ -100,11 +104,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @EQ_2_TRUE
@@ -141,11 +147,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @LT_3_TRUE
@@ -182,11 +190,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @LT_4_TRUE
@@ -223,11 +233,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @LT_5_TRUE
@@ -264,11 +276,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @GT_6_TRUE
@@ -305,11 +319,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @GT_7_TRUE
@@ -346,11 +362,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M-D
 @GT_8_TRUE
@@ -395,11 +413,13 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 A=M
 D=D+A
@@ -420,14 +440,16 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 A=M
-D=D-A
+D=A-D
 @SP
 A=M
 M=D
@@ -441,11 +463,13 @@ M=-M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 M=D&M
 @SP
@@ -462,16 +486,22 @@ M=M+1
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
 D=M
 // pop from the global stack
 @SP
 M=M-1
+@SP
 A=M
-M=M|D
+M=D|M
 @SP
 M=M+1
 // NOT OP
 @SP
 A=M-1
 M=!M
+// infinite loop
+(INFINITE_LOOP)
+@INFINITE_LOOP
+0;JMP

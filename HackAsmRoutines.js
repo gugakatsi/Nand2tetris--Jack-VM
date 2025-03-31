@@ -18,6 +18,7 @@ const POP_FROM_STACK_HACK = () => {
         "// pop from the global stack\n" +
         "@SP\n" +
         "M=M-1\n" +
+        "@SP\n" +
         "A=M\n"
     );
 };
@@ -25,7 +26,7 @@ const POP_FROM_STACK_HACK = () => {
 // push to pointer
 const PUSH_TO_POINTER = (segment, index) => {
     return (
-        "// push to pointer\n" +
+        `// push to pointer ${segment} \n` +
         `@${index}\n` +
         "D=A\n" +
         `@${segment}\n` +
@@ -43,12 +44,20 @@ const PUSH_TO_POINTER = (segment, index) => {
 const POP_FROM_POINTER_POINTER = (segment, index) => {
     const seg = index === 0 ? "THIS" : "THAT";
     return (
-        `// pop pointer ${index}` +
-        "@SP" +
-        "M=M-1" +
-        "A=M" +
-        "D=M" +
-        `@${seg}` +  
+        `// push pointer-pointer ${index}\n` +
+        "@SP\n" +
+        "M=M-1\n" +
+        `@${index}\n` +
+        "D=A\n" +
+        `@${seg}\n` +
+        "AD=D+A\n" +
+        "@R13\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "D=M\n" +
+        "@R13\n" +
+        "A=M\n" +
         "M=D"
     );
 };
@@ -56,14 +65,17 @@ const POP_FROM_POINTER_POINTER = (segment, index) => {
 const PUSH_TO_POINTER_POINTER = (segemnt, index) => {
     const seg = index === 0 ? "THIS" : "THAT";
     return (
-        `// push pointer ${index}` +
-        `@${seg}` +  
-        "D=M" +  
-        "@SP" +  
-        "A=M" +  
-        "M=D" +  
-        "@SP" +  
-        "M=M+1"
+        `// push pointer-pointer ${index}\n` +
+        `@${index}\n` +
+        "D=A\n" +
+        `@${seg}\n` +
+        "AD=D+A\n" +
+        "D=M\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n" 
     );
 };
 
@@ -84,12 +96,13 @@ const PUSH_CONSTANT = (value) => {
 // pop to pointer
 const POP_TO_POINTER = (segment, index) => {
     return (
-        "// pop from pointer\n" +
+        `// pop from pointer ${segment} \n` +
         "@SP\n" +
         "M=M-1\n" +
         `@${index}\n` +
         "D=A\n" +
         `@${segment}\n` +
+        "A=M\n" +
         "AD=D+A\n" +
         "@R13\n" +
         "M=D\n" +
@@ -126,7 +139,7 @@ const SUB_OP = () => {
         "D=M\n" +
         POP_FROM_STACK_HACK() +
         "A=M\n" +
-        "D=D-A\n" +
+        "D=A-D\n" +
         "@SP\n" +
         "A=M\n" +
         "M=D\n" +
