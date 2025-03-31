@@ -17,7 +17,9 @@ const {
     NOT_OP,
     PUSH_TO_POINTER_POINTER,
     POP_FROM_POINTER_POINTER,
-    INF_LOOP_HACK
+    INF_LOOP_HACK,
+    PUSH_STATIC_POINTER,
+    POP_STATIC_POINTER
  } = require('./HackAsmRoutines');
 const { C_PUSH, C_POP } = require('./VM_TYPES');
 
@@ -132,6 +134,8 @@ class CodeWriter {
                     return PUSH_TO_POINTER_POINTER(segment, index);
                 } else if (segment === 'constant') {
                     return PUSH_TO_STACK_HACK(index);
+                } else if (segment === 'static') {
+                    return PUSH_STATIC_POINTER(segment, index);
                 } else {
                     // local, args, this, that, temp
                     return PUSH_TO_POINTER(CodeWriter.SEGMENT_MAP[segment], index);
@@ -148,6 +152,8 @@ class CodeWriter {
                     return POP_FROM_POINTER_POINTER(segment, index);
                 }  else if (segment === 'constant') {
                     return POP_FROM_STACK_HACK();
+                } else if (segment === 'static') {
+                    return POP_STATIC_POINTER(segment, index);
                 } else {
                     return POP_TO_POINTER(CodeWriter.SEGMENT_MAP[segment], index);
                 }

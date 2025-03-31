@@ -62,6 +62,32 @@ const POP_FROM_POINTER_POINTER = (segment, index) => {
     );
 };
 
+const PUSH_STATIC_POINTER = (segment, index) => {
+    return(
+        `// push static \n` +
+        `@StaticTest.${index}\n` +
+        "D=M\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n"
+    )
+};
+
+const POP_STATIC_POINTER = (segment, index) => {
+    return(
+        `// pop static  \n` +
+        "@SP\n" +
+        "M=M-1\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "D=M\n" +
+        `@StaticTest.${index}\n` +
+        "M=D\n"
+    )
+};
+
 const PUSH_TO_POINTER_POINTER = (segemnt, index) => {
     const seg = index === 0 ? "THIS" : "THAT";
     return (
@@ -273,6 +299,8 @@ const INF_LOOP_HACK = () => {
 };
 
 module.exports = {
+    POP_STATIC_POINTER,
+    PUSH_STATIC_POINTER,
     POP_FROM_POINTER_POINTER,
     PUSH_TO_POINTER_POINTER,
     PUSH_TO_STACK_HACK,
