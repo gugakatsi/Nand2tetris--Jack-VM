@@ -165,9 +165,22 @@ class CodeWriter {
         this.open(outputFileName);
         this.labelCounter = 0;
     }
+
+    reset() {
+        this.labelCounter = 0;
+    }
+
+    setFileName(outputFileName) {
+        this.reset();
+        this.open(outputFileName);
+    }
     
     open(fileName) {
         this.currentFileOutputStream = fs.createWriteStream(fileName);
+    }
+    
+    writeBootstrapCode(entry) {
+
     }
 
     writeToOutFile(content) {
@@ -194,6 +207,30 @@ class CodeWriter {
         console.log('CMD', command, 'Seg', segment, 'COde', asmCode);
 
         this.writeToOutFile(asmCode);
+    }
+
+    writeLabel(label) {
+
+    }
+
+    writeGoto(label) {
+
+    }
+
+    writeIf(label) {
+
+    }
+
+    writeFunction(functionName, nVars) {
+
+    }
+
+    writeCall(functionName, nArgs) {
+
+    }
+
+    writeReturn() {
+
     }
 
     close() {
