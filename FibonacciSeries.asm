@@ -13,17 +13,10 @@ M=M+1
 // pop pointer-pointer 1
 @SP
 M=M-1
-@1
-D=A
-@THIS
-AD=D+A
-@R13
-M=D
 @SP
 A=M
 D=M
-@R13
-A=M
+@R4
 M=D
 // push to the global stack
 @0
@@ -216,10 +209,7 @@ D=M
 A=M
 M=D
 // push pointer-pointer 1
-@1
-D=A
-@THAT
-AD=D+A
+@R4
 D=M
 @SP
 A=M
@@ -256,17 +246,10 @@ M=M+1
 // pop pointer-pointer 1
 @SP
 M=M-1
-@1
-D=A
-@THIS
-AD=D+A
-@R13
-M=D
 @SP
 A=M
 D=M
-@R13
-A=M
+@R4
 M=D
 // push to pointer ARG 
 @0

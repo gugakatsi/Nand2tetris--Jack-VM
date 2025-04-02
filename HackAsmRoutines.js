@@ -42,7 +42,7 @@ const PUSH_TO_POINTER = (segment, index) => {
 };
 
 const POP_FROM_POINTER_POINTER = (segment, index) => {
-    const seg = index === 0 ? "@R3" : "@R4";
+    const seg = index === 0 ? "R3" : "R4";
     return (
         `// pop pointer-pointer ${index}\n` +
         "@SP\n" +
@@ -82,7 +82,7 @@ const POP_STATIC_POINTER = (segment, index) => {
 };
 
 const PUSH_TO_POINTER_POINTER = (segemnt, index) => {
-    const seg = index === 0 ? "@R3" : "@R4";
+    const seg = index === 0 ? "R3" : "R4";
     return (
         `// push pointer-pointer ${index}\n` +
         `@${seg}\n` +
