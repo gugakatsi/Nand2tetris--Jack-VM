@@ -19,7 +19,20 @@ const {
     POP_FROM_POINTER_POINTER,
     INF_LOOP_HACK,
     PUSH_STATIC_POINTER,
-    POP_STATIC_POINTER
+    POP_STATIC_POINTER,
+
+    // Branching
+    IF_GOTO,
+    GOTO,
+    LABEL,
+
+    // Function-call-and-return
+    WRITE_FUNCTION,
+    WRITE_CALL,
+    WRITE_RETURN,
+
+    // Bootstrap
+    WRITE_BOOTSTRAP
  } = require('./HackAsmRoutines');
 const { C_PUSH, C_POP } = require('./VM_TYPES');
 
@@ -178,7 +191,9 @@ class CodeWriter {
     open(fileName) {
         this.currentFileOutputStream = fs.createWriteStream(fileName);
     }
-    
+
+    // 1. Init pointers
+    // 2. Call Sys.init
     writeBootstrapCode(entry) {
 
     }
@@ -204,23 +219,44 @@ class CodeWriter {
             asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(segment, index);
         }
 
-        console.log('CMD', command, 'Seg', segment, 'COde', asmCode);
-
         this.writeToOutFile(asmCode);
     }
 
+    /*
+        1. Example: 'label LOOP_START' => (LOOP_START)
+        2. 
+
+    */
     writeLabel(label) {
-
+        console.log('WRITE_LABEL', label);
+        const asm = LABEL(label);
+        this.writeToOutFile(asm);
     }
 
+    /*
+        1. goto MAIN_LOOP_START => jump directly
+        2. 
+    */
     writeGoto(label) {
-
+        const asm = GOTO(label);
+        this.writeToOutFile(asm);
     }
 
+    /*
+        1. if-goto LOOP_START => pop last gstack value + D; JGT (whatever is === 0)
+    */
     writeIf(label) {
-
+        const asm = IF_GOTO(label);
+        this.writeToOutFile(asm);
     }
 
+    /*
+        1. function SimpleFunction.test 2
+            ...
+           return
+        => (SimpleFunction.test)
+            ...
+    */
     writeFunction(functionName, nVars) {
 
     }

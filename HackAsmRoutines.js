@@ -42,23 +42,16 @@ const PUSH_TO_POINTER = (segment, index) => {
 };
 
 const POP_FROM_POINTER_POINTER = (segment, index) => {
-    const seg = index === 0 ? "THIS" : "THAT";
+    const seg = index === 0 ? "@R3" : "@R4";
     return (
-        `// push pointer-pointer ${index}\n` +
+        `// pop pointer-pointer ${index}\n` +
         "@SP\n" +
         "M=M-1\n" +
-        `@${index}\n` +
-        "D=A\n" +
-        `@${seg}\n` +
-        "AD=D+A\n" +
-        "@R13\n" +
-        "M=D\n" +
         "@SP\n" +
         "A=M\n" +
         "D=M\n" +
-        "@R13\n" +
-        "A=M\n" +
-        "M=D"
+        `@${seg}\n` +
+        "M=D\n"
     );
 };
 
@@ -89,13 +82,10 @@ const POP_STATIC_POINTER = (segment, index) => {
 };
 
 const PUSH_TO_POINTER_POINTER = (segemnt, index) => {
-    const seg = index === 0 ? "THIS" : "THAT";
+    const seg = index === 0 ? "@R3" : "@R4";
     return (
         `// push pointer-pointer ${index}\n` +
-        `@${index}\n` +
-        "D=A\n" +
         `@${seg}\n` +
-        "AD=D+A\n" +
         "D=M\n" +
         "@SP\n" +
         "A=M\n" +
@@ -298,6 +288,62 @@ const INF_LOOP_HACK = () => {
     );
 };
 
+/*
+
+    Branching:
+        If-goto 
+        goto
+        Label
+
+*/
+const IF_GOTO = (label) => {
+    return(
+        `// if-goto ${label}\n` +
+        POP_FROM_STACK_HACK() +
+        `D=M\n` +
+        `@${label}\n` +
+        'D;JNE\n'
+    )
+};
+
+const GOTO = (label) => {
+    return(
+        `// goto ${label}\n` + 
+        `@${label}\n` +
+        "0;JMP\n"
+    )
+};
+
+const LABEL = (label) => {
+    return(
+        `// new label ${label}\n` +
+        `(${label})\n`
+    )
+};
+
+/*
+    Function-call-and-return:
+        writeFunction
+        writeReturn
+        writeCall
+*/
+const WRITE_FUNCTION = () => {
+
+};
+
+const WRITE_RETURN = () => {
+
+};
+
+const WRITE_CALL = () => {
+
+};
+
+// WRITE BOOTSTRAP CODE
+const WRITE_BOOTSTRAP = () => {
+
+};
+
 module.exports = {
     POP_STATIC_POINTER,
     PUSH_STATIC_POINTER,
@@ -317,5 +363,19 @@ module.exports = {
     AND_OP,
     OR_OP,
     NOT_OP,
-    INF_LOOP_HACK
+
+    // Branching
+    IF_GOTO,
+    GOTO,
+    LABEL,
+
+    // Function-call-and-return
+    WRITE_FUNCTION,
+    WRITE_CALL,
+    WRITE_RETURN,
+
+    // Bootstrap
+    WRITE_BOOTSTRAP,
+
+    INF_LOOP_HACK,
 };

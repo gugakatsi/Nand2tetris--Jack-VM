@@ -29,8 +29,14 @@ class VMTranslator {
                 this.codeWriter.writeArithmetic(this.parser.arg1());
             } else if (commandType === 'C_PUSH' || commandType === 'C_POP') {
                 this.codeWriter.writePushPop(commandType, this.parser.arg1(), this.parser.arg2());
+            } else if (commandType === 'C_GOTO') {
+                this.codeWriter.writeGoto(this.parser.arg1());
+            } else if (commandType === 'C_IF') {    
+                this.codeWriter.writeIf(this.parser.arg1());
+            } else if (commandType === 'C_LABEL') {
+                this.codeWriter.writeLabel(this.parser.arg1());
             }
-
+            
             // TODO: Add handling for function calls, labels, and branching
         }
 
