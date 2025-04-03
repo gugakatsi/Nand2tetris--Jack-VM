@@ -327,16 +327,129 @@ const LABEL = (label) => {
         writeReturn
         writeCall
 */
-const WRITE_FUNCTION = () => {
-
+const WRITE_FUNCTION = (fileName, functionName, argsN) => {
+    return (
+        `// new function ${functionName}\n` +
+        `(${fileName-functionName})\n` 
+    )
 };
 
-const WRITE_RETURN = () => {
-
+const WRITE_RETURN = (returnValue, argsN) => {
+    return (
+        `// return with ${returnValue}\n` +
+        "@LCL\n" +
+        "D=M\n" +
+        "@R11\n" +
+        "M=D\n" +
+        "@5\n" +
+        "A=D-A\n" +
+        "D=M\n" +
+        "@R12\n" +
+        "M=D\n" +
+        "@ARG\n" +
+        "D=M\n" +
+        `@${argsN}\n` +
+        "D=D+A\n" +
+        "@R13\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "AM=M-1\n" +
+        "D=M\n" +
+        "@R13\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@ARG\n" +
+        "D=M\n" +
+        "@SP\n" +
+        "M=D+1\n" +
+        "@R11\n" +
+        "D=M-1\n" +
+        "AM=D\n" +
+        "D=M\n" +
+        "@THAT\n" +
+        "M=D\n" +
+        "@R11\n" +
+        "D=M-1\n" +
+        "AM=D\n" +
+        "D=M\n" +
+        "@THIS\n" +
+        "M=D\n" +
+        "@R11\n" +
+        "D=M-1\n" +
+        "AM=D\n" +
+        "D=M\n" +
+        "@ARG\n" +
+        "M=D\n" +
+        "@R11\n" +
+        "D=M-1\n" +
+        "AM=D\n" +
+        "D=M\n" +
+        "@LCL\n" +
+        "M=D\n" +
+        "@R12\n" +
+        "A=M\n" +
+        "0;JMP\n"
+    );
 };
 
-const WRITE_CALL = () => {
+const WRITE_CALL = (returnCount, codeFunctionName, argsN) => {
+    return (
+        `// Call to ${codeFunctionName} with ${argsN} args\n` +
+        `@RETURN_ADDRESS_${returnCount}\n` +
+        "D=A\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n" +
 
+        "@LCL\n" +
+        "D=M\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n" +
+        "@ARG\n" +
+        "D=M\n" +
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n" +
+        "@THIS\n" +
+        "D=M\n" +
+        "@SP\n" +
+        "A=M\n" + 
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n" +
+        "@THAT\n" +
+        "D=M\n" + 
+        "@SP\n" +
+        "A=M\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "M=M+1\n" +
+        
+        "@SP\n" +
+        "D=M\n" + 
+        "@5\n" +
+        "D=D-A\n" +
+        `@${argsN}\n` +
+        "D=D-A\n" +
+        "@ARG\n" +
+        "M=D\n" +
+        "@SP\n" +
+        "D=M\n" +
+        "@LCL\n" +
+        "M=D\n" +
+    
+        `@${codeFunctionName}\n` +
+        `0;JMP\n` +
+
+        `(RETURN_ADDRESS_${returnCount})\n`
+    )
 };
 
 // WRITE BOOTSTRAP CODE

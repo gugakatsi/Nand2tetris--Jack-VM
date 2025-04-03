@@ -135,7 +135,7 @@ class CodeWriter {
             argsN: 1,
         },
     };
-
+    
     static PUSH_AND_POP_OPS = {
         [C_PUSH]: {
             fn: (segment, index) => {
@@ -173,6 +173,8 @@ class CodeWriter {
             },
         },
     };
+
+    functionArgsMap = {};
 
     constructor(outputFileName) {
         this.open(outputFileName);
@@ -256,11 +258,23 @@ class CodeWriter {
            return
         => (SimpleFunction.test)
             ...
+
+        
+        1. ($FileName-functionName)
+        2. Save argsNumber in Map
     */
     writeFunction(functionName, nVars) {
-
+        const asm = this.writeFunction(functionName, nVars);
+        this.functionArgsMap[functionName] = nVars;
+        this.writeToOutFile(asm);
     }
 
+    /* 
+        1. Get argsN from map
+        2. Plant address: store it in Stack
+        3. Store: @ARGS, @LCL, @THIS, @THAT
+        4. Adjust @ARGS, @LCL (consider argsN with @ARGS)
+    */
     writeCall(functionName, nArgs) {
 
     }
