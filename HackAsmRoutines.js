@@ -42,7 +42,7 @@ const PUSH_TO_POINTER = (segment, index) => {
 };
 
 const POP_FROM_POINTER_POINTER = (segment, index) => {
-    const seg = index === 0 ? "R3" : "R4";
+    const seg = index === 0 ? "THIS" : "THAT";
     return (
         `// pop pointer-pointer ${index}\n` +
         "@SP\n" +
@@ -82,7 +82,7 @@ const POP_STATIC_POINTER = (segment, index) => {
 };
 
 const PUSH_TO_POINTER_POINTER = (segemnt, index) => {
-    const seg = index === 0 ? "R3" : "R4";
+    const seg = index === 0 ? "THIS" : "THAT";
     return (
         `// push pointer-pointer ${index}\n` +
         `@${seg}\n` +
@@ -327,10 +327,10 @@ const LABEL = (label) => {
         writeReturn
         writeCall
 */
-const WRITE_FUNCTION = (fileName, functionName, argsN) => {
+const WRITE_FUNCTION = (fileName, funcCodeName, argsN) => {
     return (
-        `// new function ${functionName}\n` +
-        `(${fileName-functionName})\n` 
+        `// new function ${funcCodeName}\n` +
+        `(${funcCodeName})\n` 
     )
 };
 
@@ -348,7 +348,7 @@ const WRITE_RETURN = (returnValue, argsN) => {
         "M=D\n" +
         "@ARG\n" +
         "D=M\n" +
-        `@${argsN}\n` +
+        `@0\n` +
         "D=D+A\n" +
         "@R13\n" +
         "M=D\n" +
@@ -431,7 +431,7 @@ const WRITE_CALL = (returnCount, codeFunctionName, argsN) => {
         "M=D\n" +
         "@SP\n" +
         "M=M+1\n" +
-        
+
         "@SP\n" +
         "D=M\n" + 
         "@5\n" +

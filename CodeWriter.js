@@ -176,9 +176,12 @@ class CodeWriter {
 
     functionArgsMap = {};
 
-    constructor(outputFileName) {
+    constructor(outputFileName, nameOnly) {
+        this.fileName = outputFileName;
+        this.fileNameOnly = nameOnly;
         this.open(outputFileName);
         this.labelCounter = 0;
+        this.returnCounter = 0;
     }
 
     reset() {
@@ -186,6 +189,7 @@ class CodeWriter {
     }
 
     setFileName(outputFileName) {
+        this.fileName = outputFileName;
         this.reset();
         this.open(outputFileName);
     }
@@ -263,9 +267,15 @@ class CodeWriter {
         1. ($FileName-functionName)
         2. Save argsNumber in Map
     */
+
+    // FIXME: file functionNaming
     writeFunction(functionName, nVars) {
-        const asm = this.writeFunction(functionName, nVars);
-        this.functionArgsMap[functionName] = nVars;
+        const funcCodeName = `${functionName}`;
+        const asm = WRITE_FUNCTION(this.fileName, funcCodeName, nVars);
+        this.functionArgsMap[functionName] = {
+            argsN: nVars,
+            codeName: funcCodeName,
+        };
         this.writeToOutFile(asm);
     }
 
@@ -276,11 +286,14 @@ class CodeWriter {
         4. Adjust @ARGS, @LCL (consider argsN with @ARGS)
     */
     writeCall(functionName, nArgs) {
-
+        const asm = WRITE_CALL(this.returnCounter, functionName, nArgs);
+        this.writeToOutFile(asm);
+        this.returnCounter++;
     }
 
     writeReturn() {
-
+        const asm = WRITE_RETURN('none',' none');
+        this.writeToOutFile(asm);
     }
 
     close() {

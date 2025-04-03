@@ -11,10 +11,11 @@ class VMTranslator {
 
     constructor(inputFileName) {
         this.inputFileName = inputFileName;
-        this.outputFileName = this.getOutputFileName();
+        const { ext, name } = this.getOutputFileName();
+        this.outputFileName = ext;
 
         this.parser = new Parser(inputFileName);
-        this.codeWriter = new CodeWriter(this.outputFileName);
+        this.codeWriter = new CodeWriter(this.outputFileName, name);
     }
 
     translate() {
@@ -35,6 +36,12 @@ class VMTranslator {
                 this.codeWriter.writeIf(this.parser.arg1());
             } else if (commandType === 'C_LABEL') {
                 this.codeWriter.writeLabel(this.parser.arg1());
+            } else if (commandType === 'C_FUNCTION') {
+                this.codeWriter.writeFunction(this.parser.arg1(), this.parser.arg2());
+            } else if (commandType === 'C_RETURN') {
+                this.codeWriter.writeReturn();
+            } else if (commandType === 'C_CALL') {
+                this.codeWriter.writeCall(this.parser.arg1(), this.parser.arg2());
             }
             
             // TODO: Add handling for function calls, labels, and branching
@@ -45,7 +52,10 @@ class VMTranslator {
 
     getOutputFileName() {
         const nameWithoutExtension = path.basename(this.inputFileName, '.vm');
-        return `${nameWithoutExtension}.asm`;
+        return {
+            ext: `${nameWithoutExtension}.asm`,
+            name: nameWithoutExtension,
+        };
     }
 }
 
