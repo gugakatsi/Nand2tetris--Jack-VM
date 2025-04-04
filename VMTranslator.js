@@ -1,53 +1,74 @@
+const fs = require('fs');
 const path = require('path');
-
 const Parser = require('./Parser');
 const CodeWriter = require('./CodeWriter');
 
 class VMTranslator {
-    inputFileName;
-    outputFileName;
-    parser;
-    codeWriter;
+    constructor(inputPath) {
+        this.inputPath = inputPath;
+        const stats = fs.statSync(inputPath);
 
-    constructor(inputFileName) {
-        this.inputFileName = inputFileName;
-        const { ext, name } = this.getOutputFileName();
-        this.outputFileName = ext;
+        // Determine .asm output name
+        if (stats.isDirectory()) {
+            const folderName = path.basename(inputPath);
+            this.outputFileName = path.join(inputPath, `${folderName}.asm`);
+            this.vmFiles = fs.readdirSync(inputPath)
+                .filter(file => file.endsWith('.vm'))
+                .map(file => path.join(inputPath, file));
+        } else if (stats.isFile() && inputPath.endsWith('.vm')) {
+            this.outputFileName = inputPath.replace('.vm', '.asm');
+            this.vmFiles = [inputPath];
+        } else {
+            throw new Error('Invalid input. Provide a .vm file or a folder containing .vm files.');
+        }
 
-        this.parser = new Parser(inputFileName);
-        this.codeWriter = new CodeWriter(this.outputFileName, name);
+        this.codeWriter = new CodeWriter(this.outputFileName);
     }
 
     translate() {
-        while (this.parser.hasMoreLines()) {
-            this.parser.advance(); // Move to next line
+        for (const file of this.vmFiles) {
+            const fileName = path.basename(file, '.vm');
+            this.codeWriter.setFileName(fileName);
 
-            const commandType = this.parser.commandType();
+            const parser = new Parser(file);
 
-            if (commandType === null) continue; // Skip invalid lines
+            while (parser.hasMoreLines()) {
+                parser.advance();
+                const commandType = parser.commandType();
+                if (commandType === null) continue;
 
-            if (commandType === 'C_ARITHMETIC') {
-                this.codeWriter.writeArithmetic(this.parser.arg1());
-            } else if (commandType === 'C_PUSH' || commandType === 'C_POP') {
-                this.codeWriter.writePushPop(commandType, this.parser.arg1(), this.parser.arg2());
-            } else if (commandType === 'C_GOTO') {
-                this.codeWriter.writeGoto(this.parser.arg1());
-            } else if (commandType === 'C_IF') {    
-                this.codeWriter.writeIf(this.parser.arg1());
-            } else if (commandType === 'C_LABEL') {
-                this.codeWriter.writeLabel(this.parser.arg1());
-            } else if (commandType === 'C_FUNCTION') {
-                this.codeWriter.writeFunction(this.parser.arg1(), this.parser.arg2());
-            } else if (commandType === 'C_RETURN') {
-                this.codeWriter.writeReturn();
-            } else if (commandType === 'C_CALL') {
-                this.codeWriter.writeCall(this.parser.arg1(), this.parser.arg2());
+                switch (commandType) {
+                    case 'C_ARITHMETIC':
+                        this.codeWriter.writeArithmetic(parser.arg1());
+                        break;
+                    case 'C_PUSH':
+                    case 'C_POP':
+                        this.codeWriter.writePushPop(commandType, parser.arg1(), parser.arg2());
+                        break;
+                    case 'C_LABEL':
+                        this.codeWriter.writeLabel(parser.arg1());
+                        break;
+                    case 'C_GOTO':
+                        this.codeWriter.writeGoto(parser.arg1());
+                        break;
+                    case 'C_IF':
+                        this.codeWriter.writeIf(parser.arg1());
+                        break;
+                    case 'C_FUNCTION':
+                        this.codeWriter.writeFunction(parser.arg1(), parser.arg2());
+                        break;
+                    case 'C_CALL':
+                        this.codeWriter.writeCall(parser.arg1(), parser.arg2());
+                        break;
+                    case 'C_RETURN':
+                        this.codeWriter.writeReturn();
+                        break;
+                }
             }
-            
-            // TODO: Add handling for function calls, labels, and branching
         }
 
-        this.codeWriter.close(); // Finalize output
+        this.codeWriter.close();
+        console.log(`Translation complete: ${this.outputFileName}`);
     }
 
     getOutputFileName() {
@@ -59,12 +80,17 @@ class VMTranslator {
     }
 }
 
-const fileName = process.argv[2];
-if (!fileName) {
-    console.error("Usage: node VMTranslator.js <inputfile.vm>");
+// Entry point
+const inputPath = process.argv[2];
+if (!inputPath) {
+    console.error("Usage: node VMTranslator.js <inputfile.vm | inputfolder>");
     process.exit(1);
 }
 
-const translator = new VMTranslator(fileName);
-translator.translate();
-console.log(`Translation complete: ${translator.outputFileName}`);
+try {
+    const translator = new VMTranslator(inputPath);
+    translator.translate();
+} catch (err) {
+    console.error("Error:", err.message);
+    process.exit(1);
+}

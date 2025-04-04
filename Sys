@@ -1,0 +1,86 @@
+// new function Sys.init
+(Sys.init)
+// Init local vars 0
+@0
+D=A
+(Sys.init$LOOP)
+@Sys.init$END
+D;JLE
+// push the value into stack
+@SP
+A=M
+M=0
+@SP
+M=M+1
+D=D-1
+@Sys.init$LOOP
+0;JMP
+(Sys.init$END)
+// push to the global stack
+@4
+D=A
+@SP
+A=M
+M=D
+@SP
+M=M+1
+// Call to Main.fibonacci with 1 args
+@RETURN_ADDRESS_2
+D=A
+@SP
+A=M
+M=D
+@SP
+M=M+1
+@LCL
+D=M
+@SP
+A=M
+M=D
+@SP
+M=M+1
+@ARG
+D=M
+@SP
+A=M
+M=D
+@SP
+M=M+1
+@THIS
+D=M
+@SP
+A=M
+M=D
+@SP
+M=M+1
+@THAT
+D=M
+@SP
+A=M
+M=D
+@SP
+M=M+1
+@SP
+D=M
+@5
+D=D-A
+@1
+D=D-A
+@ARG
+M=D
+@SP
+D=M
+@LCL
+M=D
+@Main.fibonacci
+0;JMP
+(RETURN_ADDRESS_2)
+// new label WHILE
+(WHILE)
+// goto WHILE
+@WHILE
+0;JMP
+// infinite loop
+(INFINITE_LOOP)
+@INFINITE_LOOP
+0;JMP

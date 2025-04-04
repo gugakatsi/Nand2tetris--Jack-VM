@@ -55,10 +55,11 @@ const POP_FROM_POINTER_POINTER = (segment, index) => {
     );
 };
 
-const PUSH_STATIC_POINTER = (segment, index) => {
+const PUSH_STATIC_POINTER = (className, segment, index) => {
+    className = className || 'StaticTest';
     return(
         `// push static \n` +
-        `@StaticTest.${index}\n` +
+        `@${className}.${index}\n` +
         "D=M\n" +
         "@SP\n" +
         "A=M\n" +
@@ -68,7 +69,8 @@ const PUSH_STATIC_POINTER = (segment, index) => {
     )
 };
 
-const POP_STATIC_POINTER = (segment, index) => {
+const POP_STATIC_POINTER = (className, segment, index) => {
+    className = className || 'StaticTest';
     return(
         `// pop static  \n` +
         "@SP\n" +
@@ -76,7 +78,7 @@ const POP_STATIC_POINTER = (segment, index) => {
         "@SP\n" +
         "A=M\n" +
         "D=M\n" +
-        `@StaticTest.${index}\n` +
+        `@${className}.${index}\n` +
         "M=D\n"
     )
 };
@@ -519,7 +521,7 @@ module.exports = {
     // Function-call-and-return
     WRITE_FUNCTION,
     INIT_FUNCTION_LOCAL_VARS,
-    
+
     WRITE_CALL,
     WRITE_RETURN,
 

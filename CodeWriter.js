@@ -142,7 +142,7 @@ class CodeWriter {
     
     static PUSH_AND_POP_OPS = {
         [C_PUSH]: {
-            fn: (segment, index) => {
+            fn: (segment, index, fileNameOnly) => {
                 // console.log('FOR SEG', segment, '=>', CodeWriter.SEGMENT_MAP[segment]);
 
                 if (!segment) {
@@ -152,7 +152,7 @@ class CodeWriter {
                 } else if (segment === 'constant') {
                     return PUSH_TO_STACK_HACK(index);
                 } else if (segment === 'static') {
-                    return PUSH_STATIC_POINTER(segment, index);
+                    return PUSH_STATIC_POINTER(fileNameOnly, segment, index);
                 } else {
                     // local, args, this, that, temp
                     return PUSH_TO_POINTER(CodeWriter.SEGMENT_MAP[segment], index);
@@ -161,7 +161,7 @@ class CodeWriter {
             },
         },
         [C_POP]: {
-            fn: (segment, index) => {
+            fn: (segment, index, fileNameOnly) => {
                 // console.log('FOR SEG', segment, '=>', CodeWriter.SEGMENT_MAP[segment]);
                 if (!segment) {
                     return POP_FROM_STACK_HACK();
@@ -170,7 +170,7 @@ class CodeWriter {
                 }  else if (segment === 'constant') {
                     return POP_FROM_STACK_HACK();
                 } else if (segment === 'static') {
-                    return POP_STATIC_POINTER(segment, index);
+                    return POP_STATIC_POINTER(fileNameOnly, segment, index);
                 } else {
                     return POP_TO_POINTER(CodeWriter.SEGMENT_MAP[segment], index);
                 }
@@ -194,8 +194,8 @@ class CodeWriter {
 
     setFileName(outputFileName) {
         this.fileName = outputFileName;
-        this.reset();
-        this.open(outputFileName);
+        // this.reset();
+        // this.open(outputFileName);
     }
     
     open(fileName) {
@@ -226,7 +226,7 @@ class CodeWriter {
         if (!index && index !== 0) {
             asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(null, index);
         } else {
-            asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(segment, index);
+            asmCode = CodeWriter.PUSH_AND_POP_OPS[command].fn(segment, index, this.fileName);
         }
 
         this.writeToOutFile(asmCode);
@@ -304,9 +304,10 @@ class CodeWriter {
         this.writeToOutFile(asm);
     }
 
+    // FIXME: maybe inf loop ?
     close() {
         if (this.currentFileOutputStream) {
-            this.currentFileOutputStream.end(INF_LOOP_HACK());
+            this.currentFileOutputStream.end();
         }
     }
 }
