@@ -337,58 +337,71 @@ const WRITE_FUNCTION = (fileName, funcCodeName, argsN) => {
 const WRITE_RETURN = (returnValue, argsN) => {
     return (
         `// return with ${returnValue}\n` +
-        "@LCL\n" +
-        "D=M\n" +
-        "@R11\n" +
-        "M=D\n" +
-        "@5\n" +
-        "A=D-A\n" +
-        "D=M\n" +
-        "@R12\n" +
-        "M=D\n" +
-        "@ARG\n" +
-        "D=M\n" +
+        `@LCL\n` +
+        `D=M\n` +
+        `@R13\n` +
+        `M=D        // temporarily store the endFrame\n` +
+        `@R13\n` +
+        `D=M\n` +
+        `@5\n` +
+        `A=D-A      // get the return address\n` +
+        `D=M\n` +
+        `@R14\n` +
+        `M=D        // temporarily store the return address\n` +
+        `@ARG\n` +
+        `D=M\n` +
         `@0\n` +
-        "D=D+A\n" +
-        "@R13\n" +
-        "M=D\n" +
-        "@SP\n" +
-        "AM=M-1\n" +
-        "D=M\n" +
-        "@R13\n" +
-        "A=M\n" +
-        "M=D\n" +
-        "@ARG\n" +
-        "D=M\n" +
-        "@SP\n" +
-        "M=D+1\n" +
-        "@R11\n" +
-        "D=M-1\n" +
-        "AM=D\n" +
-        "D=M\n" +
-        "@THAT\n" +
-        "M=D\n" +
-        "@R11\n" +
-        "D=M-1\n" +
-        "AM=D\n" +
-        "D=M\n" +
-        "@THIS\n" +
-        "M=D\n" +
-        "@R11\n" +
-        "D=M-1\n" +
-        "AM=D\n" +
-        "D=M\n" +
-        "@ARG\n" +
-        "M=D\n" +
-        "@R11\n" +
-        "D=M-1\n" +
-        "AM=D\n" +
-        "D=M\n" +
-        "@LCL\n" +
-        "M=D\n" +
-        "@R12\n" +
-        "A=M\n" +
-        "0;JMP\n"
+        `D=D+A\n` +
+        `// store the result temporarily\n` +
+        `@R15\n` +
+        `M=D\n` +
+        `// get the top element of stack\n` +
+        `@SP\n` +
+        `M=M-1\n` +
+        `A=M\n` +
+        `D=M\n` +
+        `// store the top value\n` +
+        `@R15\n` +
+        `A=M\n` +
+        `M=D\n` +
+        `// set the SP\n` +
+        `@ARG\n` +
+        `D=M\n` +
+        `@SP\n` +
+        `M=D+1\n` +
+        `// restore scene\n` +
+        `@R13\n` +
+        `D=M\n` +
+        `@R15\n` +
+        `M=D\n` +
+        `@R15\n` +
+        `M=M-1\n` +
+        `A=M\n` +
+        `D=M\n` +
+        `@THAT\n` +
+        `M=D\n` +
+        `@R15\n` +
+        `M=M-1\n` +
+        `A=M\n` +
+        `D=M\n` +
+        `@THIS\n` +
+        `M=D\n` +
+        `@R15\n` +
+        `M=M-1\n` +
+        `A=M\n` +
+        `D=M\n` +
+        `@ARG\n` +
+        `M=D\n` +
+        `@R15\n` +
+        `M=M-1\n` +
+        `A=M\n` +
+        `D=M\n` +
+        `@LCL\n` +
+        `M=D\n` +
+        `// goto return address\n` +
+        `@R14\n` +
+        `A=M\n` +
+        `0;JMP\n`
     );
 };
 
@@ -452,6 +465,27 @@ const WRITE_CALL = (returnCount, codeFunctionName, argsN) => {
     )
 };
 
+const INIT_FUNCTION_LOCAL_VARS = (funcCodeName, argsN) => {
+    return (
+        `// Init local vars ${argsN}\n` +
+        `@${argsN}\n` +
+        `D=A\n` +
+        `(${funcCodeName}$LOOP)\n` +
+        `@${funcCodeName}$END\n` +
+        `D;JLE\n` + 
+        `// push the value into stack\n` +
+        `@SP\n` +
+        `A=M\n` +
+        `M=0\n` +
+        `@SP\n` +
+        `M=M+1\n` +
+        `D=D-1\n` +
+        `@${funcCodeName}$LOOP\n` +
+        `0;JMP\n` +
+        `(${funcCodeName}$END)\n`
+    );
+};
+
 // WRITE BOOTSTRAP CODE
 const WRITE_BOOTSTRAP = () => {
 
@@ -484,6 +518,8 @@ module.exports = {
 
     // Function-call-and-return
     WRITE_FUNCTION,
+    INIT_FUNCTION_LOCAL_VARS,
+    
     WRITE_CALL,
     WRITE_RETURN,
 
@@ -492,3 +528,33 @@ module.exports = {
 
     INF_LOOP_HACK,
 };
+
+
+/*
+
+Pushing to @TEMP
+
+    @5
+    D=A
+    @0
+    D=D+A
+    // store the result temporarily
+    @R13
+    M=D
+    // get the top element of stack
+    @SP
+    M=M-1
+    A=M
+    D=M
+    // store the top value
+    @R13
+    A=M
+    M=D
+
+*/
+
+/*
+
+
+
+*/

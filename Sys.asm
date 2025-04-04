@@ -1,5 +1,27 @@
+// Manually setting cause @TEMP is not defined by .tst file
+@5
+D=A
+@TEMP
+M=D
+
 // new function Sys.init
 (Sys.init)
+// Init local vars 0
+@0
+D=A
+(Sys.init$LOOP)
+@Sys.init$END
+D;JLE
+// push the value into stack
+@SP
+A=M
+M=0
+@SP
+M=M+1
+D=D-1
+@Sys.init$LOOP
+0;JMP
+(Sys.init$END)
 // push to the global stack
 @4000
 D=A
@@ -106,6 +128,22 @@ M=D
 0;JMP
 // new function Sys.main
 (Sys.main)
+// Init local vars 5
+@5
+D=A
+(Sys.main$LOOP)
+@Sys.main$END
+D;JLE
+// push the value into stack
+@SP
+A=M
+M=0
+@SP
+M=M+1
+D=D-1
+@Sys.main$LOOP
+0;JMP
+(Sys.main$END)
 // push to the global stack
 @4001
 D=A
@@ -424,58 +462,87 @@ M=M+1
 // return with none
 @LCL
 D=M
-@R11
-M=D
-@5
-A=D-A
+@R13
+M=D        // temporarily store the endFrame
+@R13
 D=M
-@R12
-M=D
+@5
+A=D-A      // get the return address
+D=M
+@R14
+M=D        // temporarily store the return address
 @ARG
 D=M
 @0
 D=D+A
-@R13
+// store the result temporarily
+@R15
 M=D
+// get the top element of stack
 @SP
-AM=M-1
+M=M-1
+A=M
 D=M
-@R13
+// store the top value
+@R15
 A=M
 M=D
+// set the SP
 @ARG
 D=M
 @SP
 M=D+1
-@R11
-D=M-1
-AM=D
+// restore scene
+@R13
+D=M
+@R15
+M=D
+@R15
+M=M-1
+A=M
 D=M
 @THAT
 M=D
-@R11
-D=M-1
-AM=D
+@R15
+M=M-1
+A=M
 D=M
 @THIS
 M=D
-@R11
-D=M-1
-AM=D
+@R15
+M=M-1
+A=M
 D=M
 @ARG
 M=D
-@R11
-D=M-1
-AM=D
+@R15
+M=M-1
+A=M
 D=M
 @LCL
 M=D
-@R12
+// goto return address
+@R14
 A=M
 0;JMP
 // new function Sys.add12
 (Sys.add12)
+// Init local vars 0
+@0
+D=A
+(Sys.add12$LOOP)
+@Sys.add12$END
+D;JLE
+// push the value into stack
+@SP
+A=M
+M=0
+@SP
+M=M+1
+D=D-1
+@Sys.add12$LOOP
+0;JMP
+(Sys.add12$END)
 // push to the global stack
 @4002
 D=A
@@ -550,54 +617,67 @@ M=M+1
 // return with none
 @LCL
 D=M
-@R11
-M=D
-@5
-A=D-A
+@R13
+M=D        // temporarily store the endFrame
+@R13
 D=M
-@R12
-M=D
+@5
+A=D-A      // get the return address
+D=M
+@R14
+M=D        // temporarily store the return address
 @ARG
 D=M
 @0
 D=D+A
-@R13
+// store the result temporarily
+@R15
 M=D
+// get the top element of stack
 @SP
-AM=M-1
+M=M-1
+A=M
 D=M
-@R13
+// store the top value
+@R15
 A=M
 M=D
+// set the SP
 @ARG
 D=M
 @SP
 M=D+1
-@R11
-D=M-1
-AM=D
+// restore scene
+@R13
+D=M
+@R15
+M=D
+@R15
+M=M-1
+A=M
 D=M
 @THAT
 M=D
-@R11
-D=M-1
-AM=D
+@R15
+M=M-1
+A=M
 D=M
 @THIS
 M=D
-@R11
-D=M-1
-AM=D
+@R15
+M=M-1
+A=M
 D=M
 @ARG
 M=D
-@R11
-D=M-1
-AM=D
+@R15
+M=M-1
+A=M
 D=M
 @LCL
 M=D
-@R12
+// goto return address
+@R14
 A=M
 0;JMP
 // infinite loop

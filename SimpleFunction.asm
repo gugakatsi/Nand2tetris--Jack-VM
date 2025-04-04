@@ -1,5 +1,5 @@
 // new function SimpleFunction.SimpleFunction.test
-(SimpleFunction.SimpleFunction.test)
+(SimpleFunction.test)
 // push to pointer LCL 
 @0
 D=A
@@ -109,7 +109,6 @@ A=M
 M=D
 @SP
 M=M+1
-// return with none
 @LCL
 D=M
 @R11
@@ -121,7 +120,7 @@ D=M
 M=D
 @ARG
 D=M
-@ none
+@0
 D=D+A
 @R13
 M=D
@@ -161,8 +160,4 @@ D=M
 M=D
 @R12
 A=M
-0;JMP
-// infinite loop
-(INFINITE_LOOP)
-@INFINITE_LOOP
 0;JMP

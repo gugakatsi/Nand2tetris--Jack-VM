@@ -28,6 +28,7 @@ const {
 
     // Function-call-and-return
     WRITE_FUNCTION,
+    INIT_FUNCTION_LOCAL_VARS,
     WRITE_CALL,
     WRITE_RETURN,
 
@@ -35,6 +36,9 @@ const {
     WRITE_BOOTSTRAP
  } = require('./HackAsmRoutines');
 const { C_PUSH, C_POP } = require('./VM_TYPES');
+
+// push pointer -> pop value from [segment] -> push to gstack
+// pop pointer -> pop value from gstack -> push to segment[index]
 
 /*
 
@@ -272,11 +276,15 @@ class CodeWriter {
     writeFunction(functionName, nVars) {
         const funcCodeName = `${functionName}`;
         const asm = WRITE_FUNCTION(this.fileName, funcCodeName, nVars);
+        const initVarsAsm = INIT_FUNCTION_LOCAL_VARS(funcCodeName, nVars);
+
         this.functionArgsMap[functionName] = {
             argsN: nVars,
             codeName: funcCodeName,
         };
+
         this.writeToOutFile(asm);
+        this.writeToOutFile(initVarsAsm);
     }
 
     /* 
